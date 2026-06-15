@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2436;
+    --surface3: #252b40;
+    --border: rgba(255,255,255,0.07);
+    --border-med: rgba(255,255,255,0.12);
+    --text: #e8eaf2;
+    --text-muted: #7c85a2;
+    --text-dim: #4a5270;
+    --accent: #5b7fff;
+    --accent-glow: rgba(91,127,255,0.15);
+    --green: #3ecf8e;
+    --green-bg: rgba(62,207,142,0.08);
+    --green-border: rgba(62,207,142,0.25);
+    --yellow: #f5c543;
+    --yellow-bg: rgba(245,197,67,0.08);
+    --yellow-border: rgba(245,197,67,0.25);
+    --red: #f16060;
+    --red-bg: rgba(241,96,96,0.08);
+    --red-border: rgba(241,96,96,0.25);
+    --radius: 10px;
+    --radius-lg: 16px;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+  .header { border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; gap: 12px; height: 56px; }
+  .logo-dot { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #5b7fff 0%, #8b5cf6 100%); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #fff; }
+  .logo-name { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .header-sub { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+
+  .page { max-width: 780px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .hero { text-align: center; margin-bottom: 2.5rem; }
+  .hero h1 { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; color: var(--text); margin-bottom: 6px; }
+  .hero p { font-size: 15px; color: var(--text-muted); }
+
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+  .section-title { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .income-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+  /* currency input group — $ prefix box left of input */
+  .money-wrap { display: flex; align-items: stretch; background: var(--surface2); border: 1px solid var(--border-med); border-radius: var(--radius); overflow: hidden; transition: border-color 0.15s; }
+  .money-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .money-wrap .symbol { display: flex; align-items: center; padding: 0 8px 0 11px; color: var(--text-dim); font-family: var(--mono); font-size: 13px; flex-shrink: 0; user-select: none; }
+  .money-wrap input { flex: 1; background: transparent; border: none; box-shadow: none; padding: 9px 12px 9px 2px; color: var(--text); font-family: var(--mono); font-size: 14px; width: 100%; -webkit-appearance: none; appearance: none; }
+  .money-wrap input:focus { outline: none; box-shadow: none; border-color: transparent; }
+
+  input[type="text"]:not(.money-wrap input), input[type="number"], select {
+    background: var(--surface2); border: 1px solid var(--border-med); border-radius: var(--radius);
+    color: var(--text); font-family: inherit; font-size: 14px; padding: 9px 12px; width: 100%;
+    transition: border-color 0.15s; -webkit-appearance: none; appearance: none;
+  }
+  input[type="text"] { background: var(--surface2); border: 1px solid var(--border-med); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 14px; padding: 9px 12px; width: 100%; transition: border-color 0.15s; -webkit-appearance: none; appearance: none; }
+  .money-wrap input[type="text"] { background: transparent; border: none; border-radius: 0; padding: 9px 12px 9px 2px; box-shadow: none; }
+  input::placeholder { color: var(--text-dim); }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237c85a2' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; cursor: pointer; }
+  select option { background: #1f2436; }
+
+  /* chips */
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .chip { font-size: 13px; font-weight: 400; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border-med); background: var(--surface2); color: var(--text-muted); cursor: pointer; transition: all 0.15s; user-select: none; display: flex; align-items: center; gap: 5px; }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active { background: var(--accent-glow); border-color: var(--accent); color: #a8bcff; }
+  .chip .chip-emoji { font-size: 15px; line-height: 1; }
+
+  /* fixed inputs that appear below chips */
+  .fixed-inputs { display: flex; flex-direction: column; gap: 8px; }
+  .fixed-field { display: grid; grid-template-columns: 160px 1fr; gap: 8px; align-items: center; animation: fadeSlide 0.15s ease; }
+  .fixed-label { font-size: 13px; color: var(--text-muted); padding-left: 2px; display: flex; align-items: center; gap: 6px; }
+
+  /* variable expense chips section */
+  .var-active-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+  .var-item { display: grid; grid-template-columns: 160px 1fr 120px 32px; gap: 8px; align-items: center; animation: fadeSlide 0.15s ease; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
+  .var-label { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .rm-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); cursor: pointer; font-size: 16px; width: 32px; height: 36px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+  .rm-btn:hover { border-color: var(--red-border); color: var(--red); background: var(--red-bg); }
+
+  .add-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-muted); background: none; border: 1px dashed var(--border-med); border-radius: var(--radius); padding: 8px 14px; cursor: pointer; transition: all 0.15s; width: 100%; margin-top: 4px; font-family: inherit; }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+  /* other custom name input */
+  .other-name-row { display: grid; grid-template-columns: 1fr 32px; gap: 8px; align-items: center; margin-bottom: 8px; animation: fadeSlide 0.15s ease; }
+
+  /* savings / investing */
+  .savings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .savings-item { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; animation: fadeSlide 0.15s ease; }
+  .savings-label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+  .savings-label .s-emoji { font-size: 14px; }
+  @media (max-width: 480px) { .savings-grid { grid-template-columns: 1fr; } }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 0.5rem; }
+  .calc-btn { flex: 1; padding: 13px; font-size: 15px; font-weight: 600; font-family: inherit; border: none; border-radius: var(--radius-lg); cursor: pointer; background: linear-gradient(135deg, #5b7fff 0%, #8b5cf6 100%); color: #fff; letter-spacing: -0.01em; transition: opacity 0.15s, transform 0.1s; }
+  .calc-btn:hover { opacity: 0.9; }
+  .calc-btn:active { transform: scale(0.99); }
+  .pdf-btn { display: none; align-items: center; gap: 7px; padding: 13px 20px; font-size: 14px; font-weight: 600; font-family: inherit; border: 1px solid var(--border-med); border-radius: var(--radius-lg); cursor: pointer; background: var(--surface); color: var(--text-muted); letter-spacing: -0.01em; transition: all 0.15s; white-space: nowrap; }
+  .pdf-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+  .pdf-btn.visible { display: flex; }
+
+  .result-wrap { margin-top: 1rem; animation: fadeSlide 0.2s ease; }
+  .result-card { border-radius: var(--radius-lg); padding: 2rem; text-align: center; border: 1px solid; margin-bottom: 1rem; }
+  .result-card.green { background: var(--green-bg); border-color: var(--green-border); }
+  .result-card.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); }
+  .result-card.red { background: var(--red-bg); border-color: var(--red-border); }
+  .result-status { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .green .result-status { color: var(--green); }
+  .yellow .result-status { color: var(--yellow); }
+  .red .result-status { color: var(--red); }
+  .result-amount { font-size: 52px; font-weight: 600; letter-spacing: -0.04em; font-family: var(--mono); line-height: 1; margin-bottom: 8px; }
+  .green .result-amount { color: var(--green); }
+  .yellow .result-amount { color: var(--yellow); }
+  .red .result-amount { color: var(--red); }
+  .result-period { font-size: 14px; color: var(--text-muted); margin-left: 4px; }
+  .result-desc { font-size: 14px; color: var(--text-muted); }
+
+  .breakdown { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .breakdown-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); padding: 14px 18px 10px; border-bottom: 1px solid var(--border); }
+  .b-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 18px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .b-row:last-child { border-bottom: none; }
+  .b-row.income .b-val { color: var(--green); font-family: var(--mono); }
+  .b-row.expense .b-val { color: var(--red); font-family: var(--mono); }
+  .b-row.total { background: var(--surface2); }
+  .b-row.total .b-name { font-weight: 600; color: var(--text); }
+  .b-row.total .b-val { font-weight: 600; font-family: var(--mono); }
+  .b-name { color: var(--text-muted); }
+  .b-cat { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); background: var(--surface3); padding: 9px 18px; font-weight: 600; }
+
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    .var-item { grid-template-columns: 1fr 90px 32px; }
+    .var-label { display: none; }
+    .income-row { grid-template-columns: 1fr; }
+    .result-amount { font-size: 36px; }
+    .fixed-field { grid-template-columns: 1fr; }
+    .fixed-label { display: none; }
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+// ─── PDF EXPORT ──────────────────────────────────────────
+function stripEmoji(str) {
+  // Remove emoji/unicode symbols, keep ASCII and common punctuation
+  return str.replace(/[^\x00-\x7F\u00A0-\u00FF]/g, '').replace(/\s+/g,' ').trim();
+}
+
+function exportPDF() {
+  const b = window._lastBudget;
+  if (!b) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+
+  const PW = 612, PH = 792;
+  const ML = 50, MR = 50, MT = 50;
+  const CW = PW - ML - MR;
+  // Two-column layout: description col and amount col
+  const COL1 = ML;          // description starts here
+  const COL2 = ML + CW;     // amount right-aligned here
+  const ROW_H = 24;
+  const HDR_H = 22;
+  let y = MT;
+
+  const fmtN = n => '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  function newPageIfNeeded(needed) {
+    if (y + needed > PH - 60) {
+      // draw page border on current page first
+      doc.setDrawColor(210, 213, 225);
+      doc.setLineWidth(0.4);
+      doc.rect(ML - 2, MT - 2, CW + 4, y - MT + 4, 'S');
+      doc.addPage();
+      y = MT;
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  // HEADER BAR
+  // ══════════════════════════════════════════════
+  doc.setFillColor(15, 17, 23);
+  doc.rect(0, 0, PW, 48, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(232, 234, 242);
+  doc.text('Budget Tracker', ML, 30);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(100, 110, 150);
+  doc.text('Generated ' + dateStr, PW - MR, 30, { align: 'right' });
+
+  y = 70;
+
+  // ══════════════════════════════════════════════
+  // TITLE + STATUS
+  // ══════════════════════════════════════════════
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(18, 20, 32);
+  doc.text('Monthly Budget Summary', COL1, y);
+  y += 8;
+
+  // thin accent rule under title
+  const statusLineColor = b.cls === 'green' ? [62,180,100] : b.cls === 'yellow' ? [200,155,50] : [200,70,70];
+  doc.setDrawColor(...statusLineColor);
+  doc.setLineWidth(2);
+  doc.line(COL1, y, COL1 + 140, y);
+  y += 20;
+
+  // ══════════════════════════════════════════════
+  // HERO BOX — status + amount
+  // ══════════════════════════════════════════════
+  const heroBg   = b.cls === 'green' ? [240,250,233] : b.cls === 'yellow' ? [253,245,220] : [253,237,237];
+  const heroText = b.cls === 'green' ? [34,100,30]   : b.cls === 'yellow' ? [120,75,10]   : [150,35,35];
+
+  doc.setFillColor(...heroBg);
+  doc.roundedRect(COL1, y, CW, 72, 6, 6, 'F');
+  doc.setDrawColor(...heroText);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(COL1, y, CW, 72, 6, 6, 'S');
+
+  // status label
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(...heroText);
+  doc.text(b.status.toUpperCase(), PW / 2, y + 16, { align: 'center' });
+
+  // amount
+  const heroSign = b.leftover < 0 ? '-' : '+';
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(26);
+  doc.text(heroSign + fmtN(b.leftover) + ' / mo', PW / 2, y + 44, { align: 'center' });
+
+  // sub-label
+  const heroSub = b.leftover >= 0
+    ? b.pct.toFixed(0) + '% of income remaining each month'
+    : 'Spending ' + fmtN(Math.abs(b.leftover)) + ' more than you earn';
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...heroText);
+  doc.text(heroSub, PW / 2, y + 62, { align: 'center' });
+  y += 88;
+
+  // ══════════════════════════════════════════════
+  // SUMMARY STAT ROW (3 cards)
+  // ══════════════════════════════════════════════
+  const statCards = [
+    { label: 'Monthly Income', val: '+' + fmtN(b.monthlyInc), rgb: [39,150,90] },
+    { label: 'Total Expenses', val: '-' + fmtN(b.totalExp),   rgb: [190,55,55] },
+    { label: 'Total Savings',  val: '-' + fmtN(b.totalSav),   rgb: [70,110,220] },
+  ];
+  const cW = (CW - 12) / 3;
+  statCards.forEach((c, i) => {
+    const cx = COL1 + i * (cW + 6);
+    doc.setFillColor(246, 247, 252);
+    doc.roundedRect(cx, y, cW, 46, 5, 5, 'F');
+    doc.setDrawColor(215, 218, 232);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(cx, y, cW, 46, 5, 5, 'S');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(110, 118, 145);
+    doc.text(c.label, cx + cW / 2, y + 14, { align: 'center' });
+
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(...c.rgb);
+    doc.text(c.val, cx + cW / 2, y + 34, { align: 'center' });
+  });
+  y += 60;
+
+  // ══════════════════════════════════════════════
+  // TABLE — column header row
+  // ══════════════════════════════════════════════
+  const tableTop = y;
+
+  // Column header
+  doc.setFillColor(30, 32, 50);
+  doc.rect(COL1, y, CW, HDR_H, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(200, 205, 225);
+  doc.text('DESCRIPTION', COL1 + 12, y + 15);
+  doc.text('MONTHLY AMOUNT', COL2 - 12, y + 15, { align: 'right' });
+  y += HDR_H;
+
+  // ── table helpers ──
+  let rowAlt = false;
+
+  function sectionBand(title) {
+    newPageIfNeeded(HDR_H + ROW_H);
+    doc.setFillColor(235, 238, 248);
+    doc.rect(COL1, y, CW, HDR_H, 'F');
+    // left accent bar
+    doc.setFillColor(91, 127, 255);
+    doc.rect(COL1, y, 3, HDR_H, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(50, 60, 110);
+    doc.text(title, COL1 + 12, y + 15);
+    y += HDR_H;
+    rowAlt = false;
+  }
+
+  function dataRow(label, amount, amtRGB) {
+    newPageIfNeeded(ROW_H);
+    const bg = rowAlt ? [250, 251, 255] : [255, 255, 255];
+    doc.setFillColor(...bg);
+    doc.rect(COL1, y, CW, ROW_H, 'F');
+
+    // row divider
+    doc.setDrawColor(225, 228, 238);
+    doc.setLineWidth(0.3);
+    doc.line(COL1, y + ROW_H, COL1 + CW, y + ROW_H);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(45, 50, 75);
+    doc.text(label, COL1 + 12, y + ROW_H - 8);
+
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...amtRGB);
+    doc.text(amount, COL2 - 12, y + ROW_H - 8, { align: 'right' });
+
+    y += ROW_H;
+    rowAlt = !rowAlt;
+  }
+
+  function totalBand(label, amount, amtRGB) {
+    newPageIfNeeded(ROW_H + 4);
+    doc.setFillColor(225, 228, 242);
+    doc.rect(COL1, y, CW, ROW_H + 4, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(20, 25, 50);
+    doc.text(label, COL1 + 12, y + ROW_H - 5);
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...amtRGB);
+    doc.text(amount, COL2 - 12, y + ROW_H - 5, { align: 'right' });
+    y += ROW_H + 4;
+  }
+
+  // ── INCOME ──
+  sectionBand('Income');
+  dataRow('Monthly income', '+' + fmtN(b.monthlyInc), [39, 150, 90]);
+
+  // ── FIXED EXPENSES ──
+  if (b.fixedRows.length) {
+    sectionBand('Fixed Expenses');
+    b.fixedRows.forEach(r => dataRow(stripEmoji(r.name), '-' + fmtN(r.amt), [180, 55, 55]));
+  }
+
+  // ── OTHER EXPENSES ──
+  if (b.otherRows.length) {
+    sectionBand('Other Expenses');
+    b.otherRows.forEach(r => dataRow(stripEmoji(r.name), '-' + fmtN(r.amt), [180, 55, 55]));
+  }
+
+  // ── SAVINGS ──
+  if (b.savRows.length) {
+    sectionBand('Savings & Investing');
+    b.savRows.forEach(r => dataRow(stripEmoji(r.name), '-' + fmtN(r.amt), [70, 110, 210]));
+  }
+
+  // ── TOTALS ──
+  y += 2;
+  if (b.totalExp > 0) totalBand('Total Expenses', '-' + fmtN(b.totalExp), [190, 55, 55]);
+  if (b.totalSav > 0) totalBand('Total Savings',  '-' + fmtN(b.totalSav), [70, 110, 210]);
+
+  // leftover — bigger, colored background
+  const leftColor = b.cls === 'green' ? [34,120,55] : b.cls === 'yellow' ? [130,80,15] : [160,40,40];
+  const leftBg    = b.cls === 'green' ? [235,250,240] : b.cls === 'yellow' ? [252,244,220] : [252,236,236];
+  newPageIfNeeded(ROW_H + 10);
+  doc.setFillColor(...leftBg);
+  doc.rect(COL1, y, CW, ROW_H + 10, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(...leftColor);
+  doc.text('Monthly Leftover', COL1 + 12, y + ROW_H);
+  const leftSign2 = b.leftover < 0 ? '-' : '+';
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(12);
+  doc.text(leftSign2 + fmtN(b.leftover), COL2 - 12, y + ROW_H, { align: 'right' });
+  y += ROW_H + 10;
+
+  // outer table border
+  doc.setDrawColor(180, 185, 210);
+  doc.setLineWidth(0.6);
+  doc.rect(COL1, tableTop, CW, y - tableTop, 'S');
+
+  // ══════════════════════════════════════════════
+  // FOOTER
+  // ══════════════════════════════════════════════
+  y += 20;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(160, 165, 190);
+  doc.text('Budget Tracker  |  For personal reference only  |  ' + dateStr, COL1, y);
+
+  doc.save('budget-' + new Date().toISOString().slice(0, 10) + '.pdf');
+}
+</script>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo-dot">$</div>
+  <span class="logo-name">Budget Tracker</span>
+  <span class="header-sub">monthly overview</span>
+</header>
+
+<main class="page">
+  <div class="hero">
+    <h1>Where does your money go?</h1>
+    <p>Enter your income and expenses to see what's left at the end of the month.</p>
+  </div>
+
+  <!-- income -->
+  <div class="section">
+    <div class="section-title">Income</div>
+    <div class="income-row">
+      <div class="money-wrap">
+        <span class="symbol">$</span>
+        <input class="money-display" type="text" id="incomeAmt" placeholder="0.00" inputmode="decimal" aria-label="Income amount">
+      </div>
+      <select id="incomeFreq" aria-label="Income frequency" style="width:140px">
+        <option value="weekly">weekly</option>
+        <option value="biweekly" selected>bi-weekly</option>
+        <option value="monthly">monthly</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- fixed expenses -->
+  <div class="section">
+    <div class="section-title">Fixed Monthly Expenses</div>
+    <div class="chip-grid" id="fixedChips"></div>
+    <div class="fixed-inputs" id="fixedFields"></div>
+  </div>
+
+  <!-- variable / other expenses -->
+  <div class="section">
+    <div class="section-title">Other Expenses</div>
+    <div class="chip-grid" id="varChips"></div>
+    <div class="var-active-list" id="varActiveList"></div>
+  </div>
+
+  <!-- savings & investing -->
+  <div class="section">
+    <div class="section-title">Savings &amp; Investing</div>
+    <div class="savings-grid">
+      <div class="savings-item">
+        <div class="savings-label"><span class="s-emoji">🏦</span> Emergency Fund</div>
+        <div class="money-wrap"><span class="symbol">$</span><input class="money-display" type="text" id="sav_emergency" inputmode="decimal" placeholder="0.00" aria-label="Emergency fund monthly contribution"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-label"><span class="s-emoji">🏖️</span> Vacation / Travel Fund</div>
+        <div class="money-wrap"><span class="symbol">$</span><input class="money-display" type="text" id="sav_vacation" inputmode="decimal" placeholder="0.00" aria-label="Vacation fund monthly contribution"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-label"><span class="s-emoji">📈</span> Retirement (401k / IRA)</div>
+        <div class="money-wrap"><span class="symbol">$</span><input class="money-display" type="text" id="sav_retirement" inputmode="decimal" placeholder="0.00" aria-label="Retirement monthly contribution"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-label"><span class="s-emoji">💹</span> Brokerage / Investing</div>
+        <div class="money-wrap"><span class="symbol">$</span><input class="money-display" type="text" id="sav_invest" inputmode="decimal" placeholder="0.00" aria-label="Brokerage monthly contribution"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-label"><span class="s-emoji">🏠</span> House / Down Payment</div>
+        <div class="money-wrap"><span class="symbol">$</span><input class="money-display" type="text" id="sav_house" inputmode="decimal" placeholder="0.00" aria-label="House fund monthly contribution"></div>
+      </div>
+      <div class="savings-item">
+        <div class="savings-label"><span class="s-emoji">🎯</span> Other Goal</div>
+        <div class="money-wrap"><span class="symbol">$</span><input class="money-display" type="text" id="sav_other" inputmode="decimal" placeholder="0.00" aria-label="Other savings goal monthly contribution"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="calc-btn" onclick="calculate()">Calculate My Budget</button>
+    <button class="pdf-btn" id="pdfBtn" onclick="exportPDF()">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 1h6.5L12 3.5V14H3V1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 1v3h3M5 7.5h5M5 10h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Export PDF
+    </button>
+  </div>
+  <div id="resultArea"></div>
+</main>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const FIXED_DEFS = [
+  { key: 'rent',      label: 'Rent',              emoji: '🏠' },
+  { key: 'mortgage',  label: 'Mortgage',           emoji: '🏡' },
+  { key: 'carIns',    label: 'Car Insurance',      emoji: '🚗' },
+  { key: 'carPmt',    label: 'Car Payment',        emoji: '🚘' },
+  { key: 'medIns',    label: 'Medical Insurance',  emoji: '🏥' },
+  { key: 'denIns',    label: 'Dental Insurance',   emoji: '🦷' },
+  { key: 'visIns',    label: 'Vision Insurance',   emoji: '👁️' },
+  { key: 'lifeIns',   label: 'Life Insurance',     emoji: '🛡️' },
+  { key: 'internet',  label: 'Internet',           emoji: '📶' },
+  { key: 'phone',     label: 'Phone Bill',         emoji: '📱' },
+  { key: 'electric',  label: 'Electric Bill',      emoji: '⚡' },
+  { key: 'gas',       label: 'Gas / Heat',         emoji: '🔥' },
+  { key: 'water',     label: 'Water Bill',         emoji: '💧' },
+  { key: 'renters',   label: "Renter's Insurance", emoji: '📋' },
+  { key: 'storage',   label: 'Storage Unit',       emoji: '📦' },
+  { key: 'gym',       label: 'Gym Membership',     emoji: '💪' },
+];
+
+const VAR_DEFS = [
+  { key: 'groceries', label: 'Groceries',        emoji: '🛒', freq: 'monthly'  },
+  { key: 'gas_car',   label: 'Gas (Car)',         emoji: '⛽', freq: 'monthly'  },
+  { key: 'dining',    label: 'Dining Out',        emoji: '🍔', freq: 'monthly'  },
+  { key: 'coffee',    label: 'Coffee',            emoji: '☕', freq: 'monthly'  },
+  { key: 'netflix',   label: 'Netflix',           emoji: '📺', freq: 'monthly'  },
+  { key: 'spotify',   label: 'Spotify',           emoji: '🎵', freq: 'monthly'  },
+  { key: 'hulu',      label: 'Hulu',              emoji: '📡', freq: 'monthly'  },
+  { key: 'amazon',    label: 'Amazon Prime',      emoji: '📦', freq: 'monthly'  },
+  { key: 'clothing',  label: 'Clothing',          emoji: '👗', freq: 'monthly'  },
+  { key: 'haircut',   label: 'Haircut',           emoji: '✂️', freq: 'monthly'  },
+  { key: 'pharmacy',  label: 'Pharmacy',          emoji: '💊', freq: 'monthly'  },
+  { key: 'vet',       label: 'Pet Care / Vet',    emoji: '🐾', freq: 'monthly'  },
+  { key: 'parking',   label: 'Parking',           emoji: '🅿️', freq: 'monthly'  },
+  { key: 'tolls',     label: 'Tolls',             emoji: '🛣️', freq: 'monthly'  },
+  { key: 'bars',      label: 'Bars / Going Out',  emoji: '🍺', freq: 'monthly'  },
+  { key: 'travel',    label: 'Travel',            emoji: '✈️', freq: 'monthly'  },
+  { key: 'gifts',     label: 'Gifts',             emoji: '🎁', freq: 'monthly'  },
+  { key: 'hobbies',   label: 'Hobbies',           emoji: '🎮', freq: 'monthly'  },
+  { key: 'laundry',   label: 'Laundry',           emoji: '🧺', freq: 'monthly'  },
+  { key: 'kids',      label: 'Kids / Childcare',  emoji: '👶', freq: 'monthly'  },
+  { key: 'school',    label: 'Tuition / School',  emoji: '🎓', freq: 'monthly'  },
+  { key: 'loans',     label: 'Student Loans',     emoji: '📚', freq: 'monthly'  },
+  { key: 'other',     label: 'Other…',            emoji: '➕', freq: 'monthly', custom: true },
+];
+
+const fixedActive = {};   // key -> raw numeric string
+const varActive = {};     // key -> { amt, freq, customName? }
+let customOtherCount = 0;
+
+// ─── RENDER CHIPS ────────────────────────────────────────
+function buildChips(defs, containerId, clickFn) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  defs.forEach(def => {
+    const ch = document.createElement('button');
+    ch.className = 'chip';
+    ch.dataset.key = def.key;
+    ch.innerHTML = `<span class="chip-emoji">${def.emoji}</span>${def.label}`;
+    ch.setAttribute('type', 'button');
+    ch.addEventListener('click', () => clickFn(def, ch));
+    c.appendChild(ch);
+  });
+}
+
+// ─── FIXED ───────────────────────────────────────────────
+buildChips(FIXED_DEFS, 'fixedChips', (def, chip) => {
+  chip.classList.toggle('active');
+  if (chip.classList.contains('active')) {
+    fixedActive[def.key] = '';
+  } else {
+    delete fixedActive[def.key];
+  }
+  renderFixedFields();
+});
+
+function renderFixedFields() {
+  const c = document.getElementById('fixedFields');
+  // save existing values
+  c.querySelectorAll('.fixed-field').forEach(f => {
+    const k = f.dataset.key;
+    fixedActive[k] = f.querySelector('input').dataset.raw || '';
+  });
+  c.innerHTML = '';
+  Object.keys(fixedActive).forEach(k => {
+    const def = FIXED_DEFS.find(d => d.key === k);
+    if (!def) return;
+    const d = document.createElement('div');
+    d.className = 'fixed-field';
+    d.dataset.key = k;
+    d.innerHTML = `
+      <span class="fixed-label">${def.emoji} ${def.label}</span>
+      <div class="money-wrap">
+        <span class="symbol">$</span>
+        <input class="money-display" type="text" inputmode="decimal" placeholder="0.00" aria-label="${def.label} monthly amount">
+      </div>`;
+    c.appendChild(d);
+    const inp = d.querySelector('input');
+    inp.dataset.raw = fixedActive[k] || '';
+    if (fixedActive[k]) inp.value = liveFormat(fixedActive[k]);
+    attachMoneyInput(inp);
+  });
+}
+
+// ─── VARIABLE / OTHER ────────────────────────────────────
+buildChips(VAR_DEFS, 'varChips', (def, chip) => {
+  if (def.custom) {
+    // always add a new "other" row, don't toggle
+    const ck = 'other_' + (customOtherCount++);
+    varActive[ck] = { amt: '', freq: 'monthly', customName: '', isCustom: true };
+    renderVarList();
+    return;
+  }
+  chip.classList.toggle('active');
+  if (chip.classList.contains('active')) {
+    varActive[def.key] = { amt: '', freq: def.freq || 'monthly' };
+  } else {
+    delete varActive[def.key];
+  }
+  renderVarList();
+});
+
+function renderVarList() {
+  const c = document.getElementById('varActiveList');
+  // save existing values
+  c.querySelectorAll('.var-item[data-vkey]').forEach(row => {
+    const k = row.dataset.vkey;
+    if (!varActive[k]) return;
+    varActive[k].amt  = row.querySelector('.v-amt')?.dataset.raw || '';
+    varActive[k].freq = row.querySelector('.v-freq')?.value || 'monthly';
+    if (varActive[k].isCustom) varActive[k].customName = row.querySelector('.v-cname')?.value || '';
+  });
+  c.innerHTML = '';
+  Object.keys(varActive).forEach(k => {
+    const v = varActive[k];
+    const def = VAR_DEFS.find(d => d.key === k);
+    const label = v.isCustom ? '' : `${def.emoji} ${def.label}`;
+
+    const row = document.createElement('div');
+    row.className = 'var-item';
+    row.dataset.vkey = k;
+
+    if (v.isCustom) {
+      row.style.gridTemplateColumns = '1fr 120px 100px 32px';
+      row.innerHTML = `
+        <input class="v-cname" type="text" placeholder="Expense name…" value="${escHtml(v.customName||'')}" aria-label="Custom expense name">
+        <div class="money-wrap">
+          <span class="symbol">$</span>
+          <input class="money-display v-amt" type="text" inputmode="decimal" placeholder="0.00" aria-label="Amount">
+        </div>
+        <select class="v-freq" aria-label="Frequency">${freqOptions(v.freq)}</select>
+        <button class="rm-btn" type="button" onclick="removeVar('${k}')" aria-label="Remove">×</button>`;
+    } else {
+      row.innerHTML = `
+        <span class="var-label">${label}</span>
+        <div class="money-wrap">
+          <span class="symbol">$</span>
+          <input class="money-display v-amt" type="text" inputmode="decimal" placeholder="0.00" aria-label="${def.label} amount">
+        </div>
+        <select class="v-freq" aria-label="Frequency">${freqOptions(v.freq)}</select>
+        <button class="rm-btn" type="button" onclick="removeVar('${k}')" aria-label="Remove">×</button>`;
+    }
+
+    c.appendChild(row);
+    const amtInp = row.querySelector('.v-amt');
+    amtInp.dataset.raw = v.amt || '';
+    if (v.amt) amtInp.value = liveFormat(v.amt);
+    attachMoneyInput(amtInp);
+  });
+}
+
+function removeVar(k) {
+  delete varActive[k];
+  // deactivate chip if it's a preset
+  const chip = document.querySelector(`#varChips .chip[data-key="${k}"]`);
+  if (chip) chip.classList.remove('active');
+  renderVarList();
+}
+
+function freqOptions(selected) {
+  const opts = [
+    ['daily','Daily'],['weekly','Weekly'],['biweekly','Bi-weekly'],
+    ['monthly','Monthly'],['quarterly','Quarterly'],['yearly','Yearly']
+  ];
+  return opts.map(([v,l]) => `<option value="${v}"${v===selected?' selected':''}>${l}</option>`).join('');
+}
+
+// ─── MONEY INPUT FORMATTING ──────────────────────────────
+// Format integer part with commas, keep decimal as typed
+function liveFormat(raw) {
+  // raw = digits and at most one dot, no commas
+  if (!raw) return '';
+  const [intPart, decPart] = raw.split('.');
+  const intFormatted = parseInt(intPart || '0', 10).toLocaleString('en-US');
+  if (decPart !== undefined) return intFormatted + '.' + decPart;
+  return intFormatted;
+}
+
+function blurFormat(raw) {
+  if (!raw) return '';
+  const n = parseFloat(raw);
+  if (isNaN(n) || n === 0) return '';
+  return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function attachMoneyInput(inp) {
+  inp.addEventListener('input', () => {
+    const sel = inp.selectionStart;
+    const oldLen = inp.value.length;
+
+    // strip everything except digits and first dot
+    let raw = inp.value.replace(/[^0-9.]/g, '');
+    const parts = raw.split('.');
+    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+    // cap decimal to 2 digits
+    if (parts[1] !== undefined) raw = parts[0] + '.' + parts[1].slice(0, 2);
+
+    inp.dataset.raw = raw;
+    const formatted = liveFormat(raw);
+    inp.value = formatted;
+
+    // restore cursor adjusted for comma insertions
+    const newLen = inp.value.length;
+    inp.setSelectionRange(sel + (newLen - oldLen), sel + (newLen - oldLen));
+  });
+
+  inp.addEventListener('blur', () => {
+    const raw = inp.dataset.raw || '';
+    inp.value = blurFormat(raw);
+  });
+
+  inp.addEventListener('focus', () => {
+    // on focus show the live format (commas while typing)
+    // raw is already stored, just reformat as live
+    inp.value = liveFormat(inp.dataset.raw || '');
+  });
+}
+
+// Attach to income field
+const incomeInp = document.getElementById('incomeAmt');
+incomeInp.dataset.raw = '';
+attachMoneyInput(incomeInp);
+
+// Attach to all savings fields
+const SAV_FIELDS = [
+  { id: 'sav_emergency',  label: 'Emergency Fund' },
+  { id: 'sav_vacation',   label: 'Vacation / Travel Fund' },
+  { id: 'sav_retirement', label: 'Retirement (401k / IRA)' },
+  { id: 'sav_invest',     label: 'Brokerage / Investing' },
+  { id: 'sav_house',      label: 'House / Down Payment' },
+  { id: 'sav_other',      label: 'Other Goal' },
+];
+SAV_FIELDS.forEach(f => {
+  const el = document.getElementById(f.id);
+  if (el) { el.dataset.raw = ''; attachMoneyInput(el); }
+});
+
+// ─── HELPERS ─────────────────────────────────────────────
+function toMonthly(raw, freq) {
+  const a = parseFloat(raw) || 0;
+  const map = { daily: 365/12, weekly: 52/12, biweekly: 26/12, monthly: 1, quarterly: 1/3, yearly: 1/12 };
+  return a * (map[freq] || 1);
+}
+
+function fmt(n) {
+  return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ─── CALCULATE ───────────────────────────────────────────
+function calculate() {
+  const rawInc  = incomeInp.dataset.raw || '0';
+  const incFreq = document.getElementById('incomeFreq').value;
+  const monthlyInc = toMonthly(rawInc, incFreq);
+
+  let totalExp = 0;
+  const fixedRows = [];
+  const otherRows = [];
+
+  // save any unsaved field values
+  document.querySelectorAll('#fixedFields .fixed-field').forEach(f => {
+    const k = f.dataset.key;
+    const inp = f.querySelector('input');
+    const def = FIXED_DEFS.find(d => d.key === k);
+    const v = parseFloat(inp.dataset.raw) || 0;
+    if (v > 0) { totalExp += v; fixedRows.push({ name: def.label, amt: v }); }
+  });
+
+  // save var values
+  document.querySelectorAll('#varActiveList .var-item').forEach(row => {
+    const k = row.dataset.vkey;
+    const amtInp = row.querySelector('.v-amt');
+    const freq = row.querySelector('.v-freq')?.value || 'monthly';
+    const raw = amtInp?.dataset.raw || '0';
+    const m = toMonthly(raw, freq);
+    if (m <= 0) return;
+    totalExp += m;
+    const v = varActive[k];
+    if (!v) return;
+    if (v.isCustom) {
+      const name = row.querySelector('.v-cname')?.value?.trim() || 'Other';
+      otherRows.push({ name: name, amt: m });
+    } else {
+      const def = VAR_DEFS.find(d => d.key === k);
+      otherRows.push({ name: def.label, amt: m });
+    }
+  });
+
+  // savings
+  let totalSav = 0;
+  const savRows = [];
+  SAV_FIELDS.forEach(f => {
+    const el = document.getElementById(f.id);
+    const v = parseFloat(el?.dataset.raw) || 0;
+    if (v > 0) { totalSav += v; savRows.push({ name: f.label, amt: v }); }
+  });
+
+  const totalOut = totalExp + totalSav;
+  const leftover = monthlyInc - totalOut;
+  const pct = monthlyInc > 0 ? (leftover / monthlyInc) * 100 : -100;
+
+  let cls, status, desc;
+  if (leftover < 0) {
+    cls = 'red'; status = 'Over Budget';
+    desc = `You're spending ${fmt(Math.abs(leftover))} more than you earn each month.`;
+  } else if (pct < 15) {
+    cls = 'yellow'; status = 'Tight Budget';
+    desc = `Only ${pct.toFixed(0)}% of your income remains — consider trimming some expenses.`;
+  } else {
+    cls = 'green'; status = 'On Track';
+    desc = `${pct.toFixed(0)}% of your income is left over each month — looking solid.`;
+  }
+
+  const sign = leftover < 0 ? '-' : '+';
+  const valColor = cls === 'green' ? 'var(--green)' : cls === 'yellow' ? 'var(--yellow)' : 'var(--red)';
+
+  let html = `<div class="result-wrap">
+    <div class="result-card ${cls}">
+      <div class="result-status">${status}</div>
+      <div class="result-amount">${sign}${fmt(leftover)}<span class="result-period">/mo</span></div>
+      <div class="result-desc">${desc}</div>
+    </div>
+    <div class="breakdown">
+      <div class="breakdown-title">Monthly Breakdown</div>
+      <div class="b-row income"><span class="b-name">💵 Monthly income</span><span class="b-val">+${fmt(monthlyInc)}</span></div>`;
+
+  if (fixedRows.length) {
+    html += `<div class="b-cat">Fixed expenses</div>`;
+    fixedRows.forEach(r => { html += `<div class="b-row expense"><span class="b-name">${escHtml(r.name)}</span><span class="b-val">-${fmt(r.amt)}</span></div>`; });
+  }
+  if (otherRows.length) {
+    html += `<div class="b-cat">Other expenses</div>`;
+    otherRows.forEach(r => { html += `<div class="b-row expense"><span class="b-name">${escHtml(r.name)}</span><span class="b-val">-${fmt(r.amt)}</span></div>`; });
+  }
+  if (savRows.length) {
+    html += `<div class="b-cat">Savings &amp; investing</div>`;
+    savRows.forEach(r => { html += `<div class="b-row" style="border-bottom:1px solid var(--border)"><span class="b-name">${escHtml(r.name)}</span><span class="b-val" style="color:var(--accent);font-family:var(--mono)">-${fmt(r.amt)}</span></div>`; });
+  }
+
+  html += `<div class="b-row total"><span class="b-name">Total expenses</span><span class="b-val" style="color:var(--red)">-${fmt(totalExp)}</span></div>
+    ${totalSav > 0 ? `<div class="b-row total"><span class="b-name">Total savings</span><span class="b-val" style="color:var(--accent)">-${fmt(totalSav)}</span></div>` : ''}
+    <div class="b-row total"><span class="b-name">Left over</span><span class="b-val" style="color:${valColor}">${sign}${fmt(leftover)}</span></div>
+    </div></div>`;
+
+  const area = document.getElementById('resultArea');
+  area.innerHTML = html;
+  setTimeout(() => area.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+
+  // store last result for PDF export
+  window._lastBudget = { monthlyInc, totalExp, totalSav, totalOut, leftover, pct, cls, status,
+    fixedRows, otherRows, savRows };
+  document.getElementById('pdfBtn').classList.add('visible');
+}
+
+// ─── PDF EXPORT ──────────────────────────────────────────
+function stripEmoji(str) {
+  // Remove emoji/unicode symbols, keep ASCII and common punctuation
+  return str.replace(/[^\x00-\x7F\u00A0-\u00FF]/g, '').replace(/\s+/g,' ').trim();
+}
+
+function exportPDF() {
+  const b = window._lastBudget;
+  if (!b) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+
+  const PW = 612, PH = 792;
+  const ML = 50, MR = 50, MT = 50;
+  const CW = PW - ML - MR;
+  // Two-column layout: description col and amount col
+  const COL1 = ML;          // description starts here
+  const COL2 = ML + CW;     // amount right-aligned here
+  const ROW_H = 24;
+  const HDR_H = 22;
+  let y = MT;
+
+  const fmtN = n => '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  function newPageIfNeeded(needed) {
+    if (y + needed > PH - 60) {
+      // draw page border on current page first
+      doc.setDrawColor(210, 213, 225);
+      doc.setLineWidth(0.4);
+      doc.rect(ML - 2, MT - 2, CW + 4, y - MT + 4, 'S');
+      doc.addPage();
+      y = MT;
+    }
+  }
+
+  // ══════════════════════════════════════════════
+  // HEADER BAR
+  // ══════════════════════════════════════════════
+  doc.setFillColor(15, 17, 23);
+  doc.rect(0, 0, PW, 48, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(232, 234, 242);
+  doc.text('Budget Tracker', ML, 30);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(100, 110, 150);
+  doc.text('Generated ' + dateStr, PW - MR, 30, { align: 'right' });
+
+  y = 70;
+
+  // ══════════════════════════════════════════════
+  // TITLE + STATUS
+  // ══════════════════════════════════════════════
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(18, 20, 32);
+  doc.text('Monthly Budget Summary', COL1, y);
+  y += 8;
+
+  // thin accent rule under title
+  const statusLineColor = b.cls === 'green' ? [62,180,100] : b.cls === 'yellow' ? [200,155,50] : [200,70,70];
+  doc.setDrawColor(...statusLineColor);
+  doc.setLineWidth(2);
+  doc.line(COL1, y, COL1 + 140, y);
+  y += 20;
+
+  // ══════════════════════════════════════════════
+  // HERO BOX — status + amount
+  // ══════════════════════════════════════════════
+  const heroBg   = b.cls === 'green' ? [240,250,233] : b.cls === 'yellow' ? [253,245,220] : [253,237,237];
+  const heroText = b.cls === 'green' ? [34,100,30]   : b.cls === 'yellow' ? [120,75,10]   : [150,35,35];
+
+  doc.setFillColor(...heroBg);
+  doc.roundedRect(COL1, y, CW, 72, 6, 6, 'F');
+  doc.setDrawColor(...heroText);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(COL1, y, CW, 72, 6, 6, 'S');
+
+  // status label
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(...heroText);
+  doc.text(b.status.toUpperCase(), PW / 2, y + 16, { align: 'center' });
+
+  // amount
+  const heroSign = b.leftover < 0 ? '-' : '+';
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(26);
+  doc.text(heroSign + fmtN(b.leftover) + ' / mo', PW / 2, y + 44, { align: 'center' });
+
+  // sub-label
+  const heroSub = b.leftover >= 0
+    ? b.pct.toFixed(0) + '% of income remaining each month'
+    : 'Spending ' + fmtN(Math.abs(b.leftover)) + ' more than you earn';
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...heroText);
+  doc.text(heroSub, PW / 2, y + 62, { align: 'center' });
+  y += 88;
+
+  // ══════════════════════════════════════════════
+  // SUMMARY STAT ROW (3 cards)
+  // ══════════════════════════════════════════════
+  const statCards = [
+    { label: 'Monthly Income', val: '+' + fmtN(b.monthlyInc), rgb: [39,150,90] },
+    { label: 'Total Expenses', val: '-' + fmtN(b.totalExp),   rgb: [190,55,55] },
+    { label: 'Total Savings',  val: '-' + fmtN(b.totalSav),   rgb: [70,110,220] },
+  ];
+  const cW = (CW - 12) / 3;
+  statCards.forEach((c, i) => {
+    const cx = COL1 + i * (cW + 6);
+    doc.setFillColor(246, 247, 252);
+    doc.roundedRect(cx, y, cW, 46, 5, 5, 'F');
+    doc.setDrawColor(215, 218, 232);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(cx, y, cW, 46, 5, 5, 'S');
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(110, 118, 145);
+    doc.text(c.label, cx + cW / 2, y + 14, { align: 'center' });
+
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(...c.rgb);
+    doc.text(c.val, cx + cW / 2, y + 34, { align: 'center' });
+  });
+  y += 60;
+
+  // ══════════════════════════════════════════════
+  // TABLE — column header row
+  // ══════════════════════════════════════════════
+  const tableTop = y;
+
+  // Column header
+  doc.setFillColor(30, 32, 50);
+  doc.rect(COL1, y, CW, HDR_H, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(200, 205, 225);
+  doc.text('DESCRIPTION', COL1 + 12, y + 15);
+  doc.text('MONTHLY AMOUNT', COL2 - 12, y + 15, { align: 'right' });
+  y += HDR_H;
+
+  // ── table helpers ──
+  let rowAlt = false;
+
+  function sectionBand(title) {
+    newPageIfNeeded(HDR_H + ROW_H);
+    doc.setFillColor(235, 238, 248);
+    doc.rect(COL1, y, CW, HDR_H, 'F');
+    // left accent bar
+    doc.setFillColor(91, 127, 255);
+    doc.rect(COL1, y, 3, HDR_H, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(50, 60, 110);
+    doc.text(title, COL1 + 12, y + 15);
+    y += HDR_H;
+    rowAlt = false;
+  }
+
+  function dataRow(label, amount, amtRGB) {
+    newPageIfNeeded(ROW_H);
+    const bg = rowAlt ? [250, 251, 255] : [255, 255, 255];
+    doc.setFillColor(...bg);
+    doc.rect(COL1, y, CW, ROW_H, 'F');
+
+    // row divider
+    doc.setDrawColor(225, 228, 238);
+    doc.setLineWidth(0.3);
+    doc.line(COL1, y + ROW_H, COL1 + CW, y + ROW_H);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(45, 50, 75);
+    doc.text(label, COL1 + 12, y + ROW_H - 8);
+
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...amtRGB);
+    doc.text(amount, COL2 - 12, y + ROW_H - 8, { align: 'right' });
+
+    y += ROW_H;
+    rowAlt = !rowAlt;
+  }
+
+  function totalBand(label, amount, amtRGB) {
+    newPageIfNeeded(ROW_H + 4);
+    doc.setFillColor(225, 228, 242);
+    doc.rect(COL1, y, CW, ROW_H + 4, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(20, 25, 50);
+    doc.text(label, COL1 + 12, y + ROW_H - 5);
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...amtRGB);
+    doc.text(amount, COL2 - 12, y + ROW_H - 5, { align: 'right' });
+    y += ROW_H + 4;
+  }
+
+  // ── INCOME ──
+  sectionBand('Income');
+  dataRow('Monthly income', '+' + fmtN(b.monthlyInc), [39, 150, 90]);
+
+  // ── FIXED EXPENSES ──
+  if (b.fixedRows.length) {
+    sectionBand('Fixed Expenses');
+    b.fixedRows.forEach(r => dataRow(stripEmoji(r.name), '-' + fmtN(r.amt), [180, 55, 55]));
+  }
+
+  // ── OTHER EXPENSES ──
+  if (b.otherRows.length) {
+    sectionBand('Other Expenses');
+    b.otherRows.forEach(r => dataRow(stripEmoji(r.name), '-' + fmtN(r.amt), [180, 55, 55]));
+  }
+
+  // ── SAVINGS ──
+  if (b.savRows.length) {
+    sectionBand('Savings & Investing');
+    b.savRows.forEach(r => dataRow(stripEmoji(r.name), '-' + fmtN(r.amt), [70, 110, 210]));
+  }
+
+  // ── TOTALS ──
+  y += 2;
+  if (b.totalExp > 0) totalBand('Total Expenses', '-' + fmtN(b.totalExp), [190, 55, 55]);
+  if (b.totalSav > 0) totalBand('Total Savings',  '-' + fmtN(b.totalSav), [70, 110, 210]);
+
+  // leftover — bigger, colored background
+  const leftColor = b.cls === 'green' ? [34,120,55] : b.cls === 'yellow' ? [130,80,15] : [160,40,40];
+  const leftBg    = b.cls === 'green' ? [235,250,240] : b.cls === 'yellow' ? [252,244,220] : [252,236,236];
+  newPageIfNeeded(ROW_H + 10);
+  doc.setFillColor(...leftBg);
+  doc.rect(COL1, y, CW, ROW_H + 10, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(...leftColor);
+  doc.text('Monthly Leftover', COL1 + 12, y + ROW_H);
+  const leftSign2 = b.leftover < 0 ? '-' : '+';
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(12);
+  doc.text(leftSign2 + fmtN(b.leftover), COL2 - 12, y + ROW_H, { align: 'right' });
+  y += ROW_H + 10;
+
+  // outer table border
+  doc.setDrawColor(180, 185, 210);
+  doc.setLineWidth(0.6);
+  doc.rect(COL1, tableTop, CW, y - tableTop, 'S');
+
+  // ══════════════════════════════════════════════
+  // FOOTER
+  // ══════════════════════════════════════════════
+  y += 20;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(160, 165, 190);
+  doc.text('Budget Tracker  |  For personal reference only  |  ' + dateStr, COL1, y);
+
+  doc.save('budget-' + new Date().toISOString().slice(0, 10) + '.pdf');
+}
+</script>
+</body>
+</html>
